@@ -1,0 +1,4 @@
+# requirements.txt – Network Sniffer Project
+# Core sniffer (sniffer.py) uses only Python built-ins – NO install needed
+# Scapy sniffer (sniffer_scapy.py) – optional advanced features
+scapy>=2.5.0

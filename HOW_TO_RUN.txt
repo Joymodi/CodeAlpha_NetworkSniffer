@@ -1,0 +1,126 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║              BASIC NETWORK SNIFFER – HOW TO RUN                        ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+FILES INCLUDED
+──────────────
+  sniffer.py        → Main sniffer (raw socket, zero dependencies)
+  sniffer_scapy.py  → Advanced sniffer with HTTP/DNS detection (needs scapy)
+  demo_sniffer.py   → Demo mode – shows sample output, NO root needed
+  requirements.txt  → Python packages (only needed for scapy version)
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 0 – REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════════
+
+  • Python 3.7 or newer  (check: python3 --version)
+  • sniffer.py uses ONLY built-in Python modules (socket, struct, sys, os)
+    → No pip install needed for the main sniffer!
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 1 – QUICK TEST (No Root / Admin needed)
+═══════════════════════════════════════════════════════════════════════════
+
+Run the demo to verify the output format works:
+
+    python3 demo_sniffer.py          (Linux / macOS)
+    python demo_sniffer.py           (Windows)
+
+This shows 7 simulated packets (TCP, UDP, ICMP) with full output.
+No permissions required.
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 2 – LIVE CAPTURE with sniffer.py (Main – Raw Socket)
+═══════════════════════════════════════════════════════════════════════════
+
+Linux / macOS:
+    sudo python3 sniffer.py
+
+Windows (run Command Prompt as Administrator):
+    python sniffer.py
+
+  ▸ Press Ctrl+C to stop capture at any time.
+  ▸ Statistics (TCP/UDP/ICMP counts, bytes) print on exit.
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 3 – ADVANCED CAPTURE with sniffer_scapy.py (Optional)
+═══════════════════════════════════════════════════════════════════════════
+
+Install scapy first:
+
+    pip install scapy               (Linux/macOS)
+    pip install scapy               (Windows – also install Npcap from npcap.com)
+
+Then run:
+
+    sudo python3 sniffer_scapy.py   (Linux / macOS)
+    python sniffer_scapy.py         (Windows – as Administrator)
+
+Extra features vs sniffer.py:
+  • Automatic HTTP method/path/host parsing
+  • DNS query name extraction
+  • Cleaner layer separation via Scapy
+
+═══════════════════════════════════════════════════════════════════════════
+WHAT THE OUTPUT SHOWS
+═══════════════════════════════════════════════════════════════════════════
+
+For every captured packet:
+
+  [ETHERNET]  → Source MAC, Destination MAC, EtherType
+  [IPv4]      → Source IP, Destination IP, TTL, Protocol number
+  [TCP]       → Source/Dst Port (+service name), Seq, Ack, Flags (SYN/ACK/etc)
+  [UDP]       → Source/Dst Port (+service name), Length
+  [ICMP]      → Type (Ping/Reply/Unreachable…), Code, Checksum
+  Payload     → Printed as readable text if possible, else hex dump
+
+Example output for a Ping:
+  ══════════════════════════════════════════════════════════════════════
+  PACKET #3  │  14:22:31.456
+  ══════════════════════════════════════════════════════════════════════
+  [ETHERNET]
+    Src MAC  : AA:BB:CC:DD:EE:01
+    Dst MAC  : 00:11:22:33:44:55
+  [IPv4]
+    Src IP   : 192.168.1.10
+    Dst IP   : 192.168.1.1
+    TTL      : 64
+    Protocol : 1
+  [ICMP]
+    Type     : 8 – Echo Request (Ping)
+    Code     : 0
+    Checksum : 0xa2b4
+    [Payload – 32 bytes]
+    0000  00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f  ................
+    0010  10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f  ................
+
+═══════════════════════════════════════════════════════════════════════════
+COMMON ERRORS & FIXES
+═══════════════════════════════════════════════════════════════════════════
+
+  [ERROR] Permission denied
+  → Linux/macOS: prefix with sudo
+  → Windows: right-click Command Prompt → "Run as administrator"
+
+  [ERROR] Module not found: scapy
+  → Run: pip install scapy
+  → Windows: also install Npcap from https://npcap.com
+
+  [ERROR] No module named 'scapy' even after pip install
+  → Try: pip3 install scapy  (if you have both Python 2 and 3)
+
+  Colors not showing on Windows CMD
+  → Use Windows Terminal or PowerShell instead, or run:
+    pip install colorama
+    (sniffer auto-works in modern terminals)
+
+═══════════════════════════════════════════════════════════════════════════
+PLATFORM NOTES
+═══════════════════════════════════════════════════════════════════════════
+
+  Linux   – Uses AF_PACKET/SOCK_RAW (sees Ethernet headers)
+  macOS   – Uses AF_PACKET fallback; scapy version preferred on macOS
+  Windows – Uses IPPROTO_IP raw socket + SIO_RCVALL (sees IP layer only)
+            Install Npcap (https://npcap.com) for scapy support on Windows
+
+═══════════════════════════════════════════════════════════════════════════
